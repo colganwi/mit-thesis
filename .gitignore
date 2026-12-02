@@ -1,0 +1,36 @@
+# Source material and defense slides (kept local only)
+context/
+defense/
+
+# Build outputs (thesis.pdf is ~77 MB)
+*.pdf
+!chapters/**/figures/*.pdf
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.xmpdata
+*.xmpi
+*.synctex.gz
+submission/
+
+# Personal / administrative forms
+forms/
+
+# Third-party video
+*.mov
+
+# OS / editor / Python junk
+._*
+~$*
+.smbdelete*
+.DS_Store
+__pycache__/
+*.pyc
+
+# Form-filling script (personal details)
+scripts/fill_forms.py

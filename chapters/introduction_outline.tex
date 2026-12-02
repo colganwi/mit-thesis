@@ -1,0 +1,427 @@
+% Chapter 1: overall introduction to the thesis
+%
+% OUTLINE ONLY -- the itemized claims below are scaffolding to write prose from, not final text.
+% Every claim carries the citation(s) it should be written with. Keys resolve against
+% bib/{intro,pycea,embryo,petracer}.bib; new introduction-only references live in bib/intro.bib
+% (add to REFS in scripts/build_intro_bib.py and re-run `python3 -I scripts/build_intro_bib.py`).
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Omnis cellula e cellula}
+
+\textit{Goal: establish that every tissue has a genealogy, that this genealogy is the substrate on which
+development and cancer play out, and that the thesis is about reading it.}
+
+\paragraph{Cell theory and the law of continuous development.}
+\begin{itemize}
+  \item Organisms are built from cells, and cells are the unit of structure and growth~\citep{schwann1839mikroskopische}.
+  \item The decisive addition was continuity: cells arise only by division of pre-existing cells, not \textit{de novo}
+        from a blastema or cytoblastema. Remak demonstrated division as the mode of new cell formation in vertebrate
+        embryos~\citep{remak1852ueber}; Virchow stated the principle as \textit{omnis cellula e cellula} and made it the
+        organizing law of his cellular pathology~\citep{virchow1855cellular,virchow1858cellularpathologie}.
+        \todo{The aphorism predates Virchow (Raspail, 1825) and there is a documented priority dispute with Remak;
+        worth one sentence so the epigraph is historically honest. Page numbers circulating for the quotation are from
+        the 1862 third edition, not the 1858 first edition -- do not cite 1858 page numbers.}
+  \item Corollary that frames the whole thesis: the cells of an organism are related by a single rooted tree descending
+        from the zygote. For a human that tree has on the order of $3.7\times10^{13}$ leaves~\citep{bianconi2013estimation};
+        a mouse embryo at mid-organogenesis has millions~\citep{cao2019single,qiu2024single}.
+        \todo{One caveat sentence: cell fusion (syncytiotrophoblast, myotubes, osteoclasts) makes the true genealogy a
+        DAG rather than a tree in a few tissues.}
+  \item Every event we care about in development -- division, differentiation, migration, death -- is an event
+        \textit{on} that tree, which is why a reference cell tree, not only a reference cell atlas, is the right
+        target for the field~\citep{domcke2023reference,wagner2020lineage}.
+\end{itemize}
+
+\paragraph{Why the tree has to be measured rather than assumed.}
+\begin{itemize}
+  \item In \textit{C.~elegans} the tree is invariant and was determined once and for
+        all~\citep{sulston1977postembryonic,sulston1983lineage}.
+  \item Mammalian development is regulative, not mosaic: isolated blastomeres regulate to form normal
+        embryos~\citep{tarkowski1959experiments}, and clonal analysis of pigment patterns showed mosaic composition
+        of normal tissue~\citep{mintz1967gene}. Fate therefore follows from position and signaling rather than from a
+        fixed lineage program~\citep{wolpert1969positional,arias2013molecular}.
+  \item Consequence: the mammalian tree is non-deterministic, so it must be measured per animal, and measured densely
+        enough that statistical statements about it are possible~\citep{colgan2026}.
+\end{itemize}
+
+\paragraph{Cancer as the same principle, continued.}
+\begin{itemize}
+  \item Virchow already extended continuity to pathology: tumors are new growths from the patient's own pre-existing
+        cells~\citep{virchow1858cellularpathologie}.
+  \item Clonality was demonstrated experimentally with X-linked G6PD mosaicism, first in uterine
+        leiomyomas~\citep{linder1965glucose} and then in chronic myelocytic
+        leukemia~\citep{fialkow1967clonal}.
+  \item Nowell's synthesis: a tumor is a clone that evolves by mutation and selection, so tumor progression is a
+        somatic-evolutionary process~\citep{nowell1976clonal}; the ecological and evolutionary framing is now
+        standard~\citep{zahir2020characterizing,mcgranahan2017clonal}.
+  \item Clones are internally structured: human AML is organized as a hierarchy sustained by rare
+        leukemia-initiating cells~\citep{lapidot1994cell,bonnet1997human}, and lineage plasticity drives therapy
+        resistance~\citep{ku2017cooperate,mu2017promotes,chan2022lineage}.
+  \item Modern tumor phylogenetics reconstructs that history retrospectively from somatic
+        mutations~\citep{nikzainal2012life,sottoriva2015bang,gerstung2020evolutionary,bakir2023x,frankell2023x}.
+        \todo{This is the bridge to Section~2: the mutations are a lineage barcode we did not install, with all the
+        advantages (works in humans) and limits (clock set by nature) that implies.}
+  \item Engineered recording makes the same questions answerable prospectively and at single-cell resolution in
+        models -- rates and routes of metastasis~\citep{quinn2021metastasis}, plasticity and fitness along the
+        tree~\citep{yang2022phylodynamics}, and spatially resolved tumor growth~\citep{koblan2025}.
+\end{itemize}
+
+\paragraph{Thesis statement.}
+\begin{itemize}
+  \item Reading cellular genealogies at scale requires three things together: a technology that records history in
+        the cells themselves, algorithms that reconstruct the tree from an imperfect record, and statistics that turn
+        a tree plus cell states into biology.
+  \item Chapter~\ref{ch:petracer} contributes the technology (PEtracer), Chapter~\ref{ch:embryo} the first
+        embryo-scale application, and Chapter~\ref{ch:pycea} the software for the analysis.
+        \todo{Check the \textbackslash label names of the chapter files before relying on these cross-references.}
+\end{itemize}
+
+\section{Cell fate mapping approaches}
+
+\textit{Goal: a century of fate mapping, organized by what each method can and cannot resolve, ending at the two
+limits that motivate molecular recording -- no division-level resolution, and no joint state/space readout.}
+
+\paragraph{Framing the distinction.}
+\begin{itemize}
+  \item Prospective fate mapping labels a cell or region at a known time and asks what it becomes; retrospective
+        lineage reconstruction reads marks accumulated in the past and infers relationships. Reviews that set up
+        this distinction: \citep{kretzschmar2012lineage,vanhorn2021next,wagner2020lineage,baron2020lineage}.
+  \item Orthogonal distinction worth making early: fate (what a cell normally does) versus potential (what it can be
+        made to do) -- the organizer graft is the classic demonstration that these
+        differ~\citep{spemann1924induktion,arias2013molecular}.
+\end{itemize}
+
+\paragraph{Direct observation and vital dyes.}
+\begin{itemize}
+  \item Conklin exploited naturally pigmented ooplasm to follow the ascidian cell lineage by eye~\citep{conklin1905organ}.
+  \item Vogt's local vital staining produced the first true fate maps of the amphibian gastrula, establishing that
+        the fate of a region can be charted before morphogenesis~\citep{vogt1929gestaltungsanalyse}.
+  \item In mouse, dye and orthotopic grafting fate maps of the epiblast and primitive streak defined where germ
+        layers and the body axes come from~\citep{lawson1991clonal,wilson1996cell,smith1994prospective,tam1996allocation,kinder1999orderly,selleck1991fate}.
+  \item Limitation: regional resolution, one labeling time, and no information about individual divisions.
+\end{itemize}
+
+\paragraph{Interspecies and chimeric grafting.}
+\begin{itemize}
+  \item Quail--chick chimeras gave permanent, cell-autonomous nuclear markers and mapped the mesenchymal derivatives
+        and migration of the neural crest~\citep{lelievre1975mesenchymal}.
+  \item Mouse equivalents rely on chimeras rather than transplantation~\citep{tarkowski1959experiments,mintz1967gene,jaenisch1974simian,wang2004most};
+        note that this is also the experimental route used in Chapter~\ref{ch:embryo}.
+\end{itemize}
+
+\paragraph{The complete lineage, by direct observation.}
+\begin{itemize}
+  \item Sulston and Horvitz reconstructed the post-embryonic lineage, then the complete embryonic lineage, of
+        \textit{C.~elegans} by sustained microscopy~\citep{sulston1977postembryonic,sulston1983lineage}. This is the
+        standard every later method is implicitly compared to -- and the explicit motivation in
+        Chapter~\ref{ch:petracer}.
+  \item Why it does not generalize: opacity, cell number, \textit{in utero} development, and non-invariance.
+\end{itemize}
+
+\paragraph{Live imaging and cell tracking.}
+\begin{itemize}
+  \item Light-sheet microscopy reconstructed early zebrafish development at single-cell
+        resolution~\citep{keller2008zebrafish}, label-free nonlinear microscopy did the same without
+        dyes~\citep{olivier2010cell}, and in toto imaging extended this to post-implantation
+        mouse~\citep{mcdole2018intoto}; long-term whole-embryo tracking with error correction is the current
+        frontier~\citep{wang2026high,lange2024multimodal}.
+  \item Tracking is an algorithmic problem in its own right, and errors compound over
+        time~\citep{ulman2017tracking,ershov2022trackmate}.
+  \item Limitation: imaging windows, phototoxicity, and the fact that mammalian embryos develop in utero.
+\end{itemize}
+
+\paragraph{Genetic labeling: from populations to clones.}
+\begin{itemize}
+  \item Retrovirus-mediated transfer of a reporter gave the first clonal lineage analysis in the vertebrate nervous
+        system~\citep{price1987lineage}.
+  \item Cre--lox reporters made labeling cell-type specific, and ligand-activated CreER added temporal
+        control~\citep{feil1996ligand}. Two canonical applications: \textit{Wnt1-Cre} mapping the cranial neural
+        crest~\citep{chai2000fate}, and \textit{Lgr5-CreERT2} identifying the intestinal crypt stem
+        cell~\citep{barker2007identification}.
+  \item Multicolor clonal labeling resolves individual clones inside a tissue: Brainbow~\citep{livet2007transgenic},
+        Confetti applied to neutral drift in crypts~\citep{snippert2010intestinal}, and MADM for sparse
+        labeling of sibling cells~\citep{zong2005mosaic}.
+  \item What this bought biologically: developmental bias between cleavage-stage
+        blastomeres~\citep{tabansky2013developmental}, unitary neuron output by cortical radial
+        glia~\citep{gao2014deterministic}, and the redefinition of germ-layer segregation by retrospective
+        \textit{laacZ} clonal analysis~\citep{tzouanacou2009redefining}.
+  \item Limitations to state explicitly: a marker and a labeling time must be chosen in advance; labeling is sparse;
+        the readout is a clone, not a tree -- divisions within the clone are unresolved and cannot be
+        ordered~\citep{vanhorn2021next,wagner2020lineage}.
+\end{itemize}
+
+\paragraph{Endogenous somatic mutations as lineage marks.}
+\begin{itemize}
+  \item Nothing has to be engineered if the genome already records its own history: phylogenetic fate mapping from
+        microsatellite mutations~\citep{salipante2006phylogenetic}; whole-genome somatic phylogenies of normal human
+        tissue~\citep{behjati2014genome,coorens2021extensive,park2021clonal,spencerchapman2021lineage}; mitochondrial
+        variants read alongside chromatin state~\citep{ludwig2019lineage,lareau2020massively}; retrotransposon
+        insertions~\citep{hwang2019l1}; and clonal dynamics in normal skin and blood across the
+        lifespan~\citep{martincorena2015high,mitchell2022clonal}.
+  \item Advantage: the only approach that works in humans, retrospectively, with no perturbation.
+  \item Limitations, as argued in Chapter~\ref{ch:petracer}: temporal resolution is set by the natural mutation
+        rate and may not match the process of interest; detection sensitivity across nuclear and mitochondrial
+        genomes is demanding; and the assays are hard to run with spatial resolution.
+\end{itemize}
+
+\paragraph{Reading state and position at the same time.}
+\begin{itemize}
+  \item scRNA-seq atlases defined the cell types and states across mouse
+        embryogenesis~\citep{cao2019single,pijuansala2019single,qiu2022systematic,qiu2024single,briggs2018dynamics,farrell2018single,scialdone2016resolving}
+        but destroy spatial context and provide no lineage.
+  \item Imaging-based spatial transcriptomics -- MERFISH~\citep{chen2015spatially}, sequential
+        hybridization~\citep{lubeck2014single,eng2019transcriptome}, and the broader spatial-omics
+        toolkit~\citep{bressan2023dawn,zhuang2021spatially} -- provides true single-cell spatial resolution with
+        hundreds of genes, and is the readout PEtracer is designed to be compatible with.
+  \item \todo{End the section on the gap: no classical method gives division-level temporal resolution,
+        cell state, and spatial position simultaneously.}
+\end{itemize}
+
+\section{Engineered lineage recorders}
+
+\textit{Goal: engineered recorders, what they achieved, the specific failure modes that limit them, and the design
+argument that leads to PEtracer.}
+
+\paragraph{Static barcodes: clones at scale.}
+\begin{itemize}
+  \item High-diversity viral barcode libraries tracked the output of individual HSCs~\citep{lu2011tracking} and
+        revealed heritable lineage imprinting of early progenitors~\citep{naik2013diverse}.
+  \item LARRY coupled barcodes to scRNA-seq and showed that sister cells share fate biases not visible in the
+        transcriptome~\citep{weinreb2020lineage}; high-diversity mouse lines extended this to joint
+        transcriptomic and epigenomic profiling~\citep{li2023mouse}.
+  \item Limitation: one labeling event produces clone labels, not a tree -- no relationships \textit{within} a clone.
+\end{itemize}
+
+\paragraph{The idea.}
+\begin{itemize}
+  \item Engineer cells to accumulate heritable, irreversible marks at neutral synthetic sites; read the marks
+        together with cell state at the end; reconstruct the tree from shared
+        marks~\citep{vanhorn2021next,wagner2020lineage,stadler2021phylodynamics}.
+  \item Key design axes to introduce here, because Section~4 depends on them: recording capacity (alphabet size and
+        number of sites), editing rate relative to the process, irreversibility, and detectability.
+\end{itemize}
+
+\paragraph{Evolving CRISPR--Cas9 recorders.}
+\begin{itemize}
+  \item GESTALT established cumulative editing of a compact target array, readable in a single sequencing read, and
+        showed that adult zebrafish organs are dominated by a handful of
+        alleles~\citep{mckenna2016gestalt}.
+  \item Single-cell readouts followed, pairing scars with cell type: scGESTALT~\citep{raj2018scgestalt},
+        LINNAEUS~\citep{spanjaard2018linnaeus}, ScarTrace~\citep{alemany2018whole},
+        CARLIN~\citep{bowling2020carlin}, and homing-guide barcoding of whole
+        mice~\citep{kalhor2018developmental}.
+  \item Applied to mammalian development and disease, these revealed early fate restriction, small founder
+        populations and unexpected lineage relationships~\citep{chan2019molecular,li2023mouse,he2021lineage}, and in
+        cancer the rates, routes and drivers of metastasis and the plasticity of tumor
+        states~\citep{quinn2021metastasis,yang2022phylodynamics}.
+\end{itemize}
+
+\paragraph{Why Cas9-based evolving recorders fall short.} \todo{This paragraph is the justification for PEtracer --
+keep it concrete and cite the primary sources rather than reviews.}
+\begin{itemize}
+  \item Double-strand breaks are cytotoxic and mutagenic: p53 activation and selection against editing
+        competence~\citep{ihry2018inhibits,haapaniemi2018crispr,enache2020activates}, large deletions and
+        rearrangements, and chromothripsis~\citep{kosicki2018repair,leibowitz2021chromothripsis}.
+  \item Simultaneous cuts at neighboring targets excise the intervening sites, deleting recorded history
+        (inter-target dropout) -- a mark that is both heritable and systematic, not random missingness.
+  \item Repair outcomes are non-random and unevenly distributed, so the same allele arises independently in unrelated
+        cells (homoplasy)~\citep{vanoverbeek2016repair,shen2018predictable}.
+  \item Recording saturates: once sites are edited the clock stops, bounding the temporal window; GESTALT itself
+        reported that most editing occurred very early and that allele diversity plateaued~\citep{mckenna2016gestalt}.
+  \item These are not incidental: simulation studies show how much they degrade reconstruction
+        accuracy~\citep{salvadormartinez2019possible,wang2023theoretical}.
+  \item And the readout is dissociative, which destroys the spatial context that fate mapping was invented to
+        provide~\citep{mckenna2016gestalt,koblan2025}.
+\end{itemize}
+
+\paragraph{Break-free and ordered recorders.}
+\begin{itemize}
+  \item Prime editing writes defined sequences without double-strand breaks~\citep{anzalone2019search,anzalone2020genome,chen2021enhanced,chen2022prime}.
+        DNA Typewriter uses sequential prime-editing insertions along an array so that the \textit{order} of events is
+        recorded by position~\citep{choi2022typewriter}, now extended to whole-mouse lineage
+        recording~\citep{yu2026typewriter}.
+  \item Single-site DNA writing (peCHYRON) achieves open-ended, ordered recording~\citep{loveless2021lineage,loveless2024open};
+        base editors avoid breaks differently~\citep{hwang2019l1,winter2026baseline}; serine integrases give digital,
+        multi-state memory~\citep{frieda2017memoir,chow2021intmemoir}; and prime editing can record signaling events
+        as well as divisions~\citep{chen2024symbolic}.
+\end{itemize}
+
+\paragraph{Spatially resolved readout.}
+\begin{itemize}
+  \item MEMOIR and intMEMOIR read recorded states optically in intact tissue alongside smFISH for endogenous
+        genes~\citep{frieda2017memoir,chow2021intmemoir}; \textit{in vitro} transcription enables in situ readout of
+        DNA barcodes and base edits~\citep{askary2019situ,chadly2024reconstructing}; and spatial Cas9-based tracing
+        has been applied to tumors~\citep{jones2024spatiotemporal}.
+  \item Remaining gap, stated plainly: none of these combine evolving, high-capacity recording with
+        MERFISH-scale cell state measurement at true single-cell spatial resolution.
+\end{itemize}
+
+\paragraph{PEtracer (Chapter~\ref{ch:petracer}).}
+\begin{itemize}
+  \item Design from first principles: simulations set the number of lineage marks, the entropy of their installation
+        efficiencies, the number of edit sites, and the target edit rate for a given experiment
+        duration~\citep{koblan2025}.
+  \item Prime editing installs a predefined lexicon of 5-nucleotide lineage marks -- immutable, uniform in length,
+        and chosen so that they can be distinguished by FISH probes -- at three edit sites per cassette, with many
+        uniquely barcoded cassettes per cell~\citep{koblan2025}.
+  \item Dual readout: droplet scRNA-seq or in situ T7 amplification plus multiplexed imaging, making it compatible
+        with MERFISH~\citep{chen2015spatially,koblan2025}.
+  \item Demonstrated in a metastatic tumor model with whole-tumor spatial phylogenies~\citep{koblan2025} and at
+        embryo scale in mouse development~\citep{colgan2026}.
+\end{itemize}
+
+\section{Lineage tree reconstruction}
+
+\textit{Goal: state the inference problem precisely, survey the three algorithm families, and be honest about
+noise and scale -- this is the section that sets up your own methodological contributions.}
+
+\section{Lineage tree reconstruction}
+
+\paragraph{The problem.}
+\begin{itemize}
+  \item Input: a cells $\times$ characters matrix of categorical states with an unedited state, missing values, and
+        an irreversible mutation process. Output: a rooted tree, ideally with branch lengths in
+        time~\citep{jones2020cassiopeia,stadler2021phylodynamics}.
+  \item How this differs from sequence phylogenetics: characters are independent and irreversible, the root state is
+        known, the alphabet is small and non-uniform, the tree is a cell lineage (so every internal node is a real
+        division), and $n$ is $10^5$--$10^6$ rather than $10^2$.
+\end{itemize}
+
+\paragraph{Distance-based methods.}
+\begin{itemize}
+  \item UPGMA clusters by average distance and assumes a molecular clock~\citep{sokalx}; neighbor joining is
+        consistent under additivity without that assumption~\citep{anon1987x}; BIONJ weights the distance update by
+        the variance of the estimates~\citep{gascuel1997bionj}.
+  \item Scaling: FastTree replaces the distance matrix with node profiles~\citep{price2010fasttree}, heuristic and
+        dynamic neighbor joining reach $10^6$ taxa~\citep{clausen2022scaling}, and distributed implementations push
+        further~\citep{konno2022deep}.
+\end{itemize}
+
+\paragraph{Parsimony.}
+\begin{itemize}
+  \item Camin--Sokal parsimony assumes irreversible character change, which is exactly the lineage-recording
+        model~\citep{camin1965method}.
+  \item The small-parsimony problem is solved exactly~\citep{fitch1971,hartigan1973,sankoff1975}, but finding the
+        optimal tree is NP-hard~\citep{day1987computational}, so solvers are heuristic: the Cassiopeia greedy and
+        hybrid solvers~\citep{jones2020cassiopeia}, star-homoplasy-aware
+        Startle~\citep{sashittal2023startle}, joint use of transcriptome and
+        mutations~\citep{zafar2020lintimat}, and distance-based R implementations~\citep{gong2022dclear}.
+\end{itemize}
+
+\paragraph{Maximum likelihood and Bayesian inference.}
+\begin{itemize}
+  \item The likelihood framework for trees from molecular characters~\citep{felsenstein1981evolutionary}.
+  \item For lineage recorders specifically: branch-length and chronogram estimation under an irreversible mutation
+        model~\citep{prillo2025convexml,prillo2023x}; maximum likelihood with mixed-type (heritable and stochastic)
+        missing data~\citep{chu2025laml,mai2024maximum}; joint inference of genotypes and
+        topology~\citep{chu2026lamlpro}; and Bayesian phylodynamic estimation of trees together with population
+        parameters~\citep{seidel2022tidetree}.
+  \item Trade-off to state: likelihood methods are the most principled about dropout and time but are the hardest to
+        scale -- which is why distance methods remain the workhorse at $10^5$+ cells~\citep{koblan2025,colgan2026}.
+\end{itemize}
+
+\paragraph{What makes the data hard.}
+\begin{itemize}
+  \item Homoplasy: small alphabets and unequal installation efficiencies make independent identical marks common;
+        this is why PEtracer balances lineage-mark efficiencies and why normalized entropy is a design
+        parameter~\citep{koblan2025}.
+  \item Two kinds of missing data: heritable dropout (a cassette lost or excised in an ancestor, shared by all its
+        descendants) and stochastic dropout (capture or detection failure); conflating them biases
+        topology~\citep{chu2025laml,jones2020cassiopeia}.
+  \item Unmarked divisions and incomplete sampling leave branches unresolved -- quantify rather than ignore
+        (Chapter~\ref{ch:embryo} resolves $\sim$75\% of divisions along recovered branches)~\citep{colgan2026}.
+  \item Long-branch attraction and other systematic artifacts of parsimony-like
+        criteria~\citep{felsenstein1978cases}.
+  \item How much information is enough: theoretical guarantees relating the number of characters and the editing
+        rate to reconstruction accuracy~\citep{wang2023theoretical}.
+\end{itemize}
+
+\paragraph{Benchmarking.}
+\begin{itemize}
+  \item Topological metrics: Robinson--Foulds distance~\citep{robinson1981comparison}, triplets
+        correct~\citep{critchlow1996triples}, and Fowlkes--Mallows for clade
+        agreement~\citep{fowlkes1983method}.
+  \item Simulation frameworks sweep cell number, edit-site number, saturation and detection
+        rate~\citep{jones2020cassiopeia,koblan2025}; ground-truth benchmarks use static barcodes or known
+        clone structure in vitro~\citep{koblan2025,gong2021benchmarked}.
+  \item \todo{Make the point that simulation-based design (Chapter~\ref{ch:petracer}, Figures 1--2) is what connects
+        this section back to Section~3: the recorder was engineered against reconstruction accuracy as the objective.}
+\end{itemize}
+
+\section{Learning cell state dynamics}
+
+\textit{Goal: what a tree plus per-cell state actually lets you infer, where the theory says the limits are, and
+what has been learned so far -- ending at the software gap that Chapter~\ref{ch:pycea} fills.}
+
+\paragraph{The inferential frame.}
+\begin{itemize}
+  \item A reconstructed tree with cell states at the leaves is one realization of a stochastic developmental process;
+        phylodynamics asks which parameters of that process are
+        identifiable~\citep{stadler2021phylodynamics,seidel2022tidetree}.
+  \item Quantitative fate mapping formalizes this for retrospective barcoding: progenitor state dynamics, commitment
+        times and progenitor pool sizes can be estimated from the tree, with explicit identifiability
+        conditions~\citep{fang2022qfm}. \todo{Your sketch names this as the right starting reference -- it is, and it
+        also gives you the vocabulary (progenitor state, commitment time, fate map) for the rest of the section.}
+\end{itemize}
+
+\paragraph{Why lineage is not recoverable from expression alone.}
+\begin{itemize}
+  \item Snapshot data fundamentally underdetermines dynamics~\citep{weinreb2018fundamental}.
+  \item Optimal transport and related methods infer trajectories by coupling consecutive
+        snapshots~\citep{schiebinger2019optimal,lange2022cellrank,klein2025mapping}, and lineage information can be
+        folded into the coupling~\citep{forrow2021lineageot,wang2022cospar}.
+  \item But transcriptional similarity is not ancestry: Chapter~\ref{ch:embryo} shows convergent cell types with
+        distinct lineage origins -- e.g.\ endothelium arising in parallel from several mesodermal sources -- which
+        similarity-based inference obscures~\citep{colgan2026,qiu2024single}.
+  \item LARRY made the same point directly: sister cells share fate biases that their transcriptomes do not
+        reveal~\citep{weinreb2020lineage}.
+\end{itemize}
+
+\paragraph{Quantities measured on a tree.}
+\begin{itemize}
+  \item \textbf{Fate restriction and commitment timing} from the depth at which clades become fate-pure, using
+        branch lengths as a clock~\citep{colgan2026,fang2022qfm,tzouanacou2009redefining}.
+  \item \textbf{Progenitor pool size and clonal output} per cell type, with replicate-to-replicate
+        reproducibility as the error bar~\citep{colgan2026,chan2019molecular}.
+  \item \textbf{Heritability of cell state}: phylogenetic autocorrelation of expression, computed as Moran's $I$ on
+        the tree~\citep{moran1950,koblan2025,colgan2026}, applied to gene modules identified without
+        supervision~\citep{detomaso2021hotspot}; the analogous question in tumors is epigenetic and transcriptional
+        memory~\citep{chaligne2021epigenetic}.
+  \item \textbf{Fitness} inferred from the local shape of the genealogy~\citep{neher2014}, used to link cell state
+        and spatial niche to clonal expansion in tumors~\citep{koblan2025,yang2022phylodynamics}.
+  \item \textbf{State-transition rates} estimated from lineage trees together with endpoint
+        measurements~\citep{hormoz2016inferring}.
+  \item \textbf{Space}: comparing phylogenetic and spatial distance identifies spatially coherent clades, growth
+        axes, and migratory cells~\citep{koblan2025,jones2024spatiotemporal}.
+\end{itemize}
+
+\paragraph{What has actually been learned.}
+\begin{itemize}
+  \item Adult zebrafish organs derive from a small number of founder clones~\citep{mckenna2016gestalt}.
+  \item Mouse embryogenesis shows early lineage restriction and a small embryo-founding progenitor
+        pool~\citep{chan2019molecular}; dense recording now resolves the timing and reproducibility of those
+        decisions across the whole embryo~\citep{colgan2026,yu2026typewriter}.
+  \item Hematopoietic progenitors carry heritable fate biases~\citep{naik2013diverse,weinreb2020lineage}.
+  \item In cancer, lineage tracing quantifies metastatic routes and rates~\citep{quinn2021metastasis}, phylodynamic
+        plasticity~\citep{yang2022phylodynamics}, and the spatial and transcriptional determinants of
+        fitness~\citep{koblan2025}.
+\end{itemize}
+
+\paragraph{The analysis gap (Chapter~\ref{ch:pycea}).}
+\begin{itemize}
+  \item Datasets now exceed $10^6$ cells with paired trees~\citep{colgan2026,yu2026typewriter}, but the single-cell
+        ecosystem has no standard structure for trees: scverse and AnnData standardized expression and spatial
+        data~\citep{virshup2023scverse,virshup2024anndata,wolf2018scanpy,marconato2024spatialdata}, while lineage
+        tools focus on reconstruction~\citep{jones2020cassiopeia,huertacepas2016ete}, forcing manual transfer of
+        annotations between objects.
+  \item TreeData and Pycea close that gap, making the analyses listed above routine and scalable.
+\end{itemize}
+
+\paragraph{Closing.}
+\begin{itemize}
+  \item \todo{One paragraph restating the arc -- record history (Ch.~\ref{ch:petracer}), read it at embryo scale
+        (Ch.~\ref{ch:embryo}), analyze it (Ch.~\ref{ch:pycea}) -- and pointing to the open questions taken up in
+        Chapter~\ref{ch:conclusions}: spatial atlases of development, integration across timepoints, and generative
+        models of embryogenesis.}
+\end{itemize}

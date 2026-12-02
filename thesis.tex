@@ -1,0 +1,200 @@
+% !TEX encoding = UTF-8 Unicode
+% !TEX program = pdflatex
+%
+% PhD thesis of William N. Colgan, MIT Computational and Systems Biology, February 2027.
+% Built on the mitthesis class v1.24 (https://ctan.org/pkg/mitthesis; MIT license), which implements
+% the MIT Libraries thesis specifications (context/mit_thesis_specs.md).
+%
+% Build: make            (pdflatex -> bibtex -> pdflatex x2)
+% Red \todo{...} marks are placeholders that must be filled in before submission.
+
+%% PDF/A: the MIT Libraries prefer PDF/A-1 (level b for LaTeX). Validate the final PDF (veraPDF or Acrobat Preflight).
+\DocumentMetadata
+{
+	lang        = en-US,
+	pdfversion  = 1.4,
+	pdfstandard = a-1b,
+}
+
+%%%%%%%%%  Document class  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Single-sided (no blank pages; the thesis is submitted digitally). Add [lineno] for line numbers while editing.
+% The specs suggest (but do not require) a sans-serif font; see fontsets/ for options.
+\documentclass{mitthesis}
+
+%%%%%%%%%  Packages  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}% key resources tables
+\usepackage{seqsplit}% long DNA sequences
+\usepackage{caption}
+\usepackage{placeins}% \FloatBarrier, used by \fullfigure
+\usepackage{afterpage}% figure queue (\queuefigure)
+\captionsetup{font=footnotesize,labelfont=bf,labelsep=colon,singlelinecheck=false}
+\usepackage{url}
+\urlstyle{tt}
+
+%% Bibliography: natbib + bibtex, numbered (Vancouver) as in the chapter manuscripts.
+%% One reference list at the end of the thesis (the specs also allow per-chapter lists).
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibname}{References}
+
+%%%%%%%%%  Macros used in the chapters  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\code}[1]{\nolinkurl{#1}}               % monospace code that can break across lines
+\newcommand{\todo}[1]{{\color{red}[#1]}}           % placeholder; remove all before submission
+
+\makeatletter
+\renewcommand*\l@figure{\@dottedtocline{1}{1.5em}{2.8em}}% room for 2.10 in the List of Figures
+
+%% \fullfigure{file}{short caption}{bold title}{legend}{label}: full-width figure (narrower only if a full-width
+%% image would not fit on the page). If the figure and legend fit on one page it is a normal float; otherwise it is
+%% set in the text flow (after any pending floats, to keep the numbering in order) and the legend, set as a
+%% paragraph, may continue onto the next page.
+\newsavebox{\thesis@figbox}
+\newsavebox{\thesis@capbox}
+\newcommand{\thesis@legendfont}{\footnotesize}
+\newcommand{\fullfigure}[5]{%
+  \sbox{\thesis@figbox}{\includegraphics[width=\textwidth,height=\dimexpr\textheight-3\baselineskip\relax,keepaspectratio]{#1}}%
+  \sbox{\thesis@capbox}{\parbox{\textwidth}{\thesis@legendfont\textbf{Figure 0.00: #3} #4}}%
+  \ifdim\dimexpr\ht\thesis@figbox+\dp\thesis@figbox+\ht\thesis@capbox+\dp\thesis@capbox+3\baselineskip\relax<\textheight
+    \begin{figure}[tbp]\centering\usebox{\thesis@figbox}\caption[#2]{\textbf{#3} #4}\label{#5}\end{figure}%
+  \else
+    \par\FloatBarrier
+    \begingroup
+      {\centering\usebox{\thesis@figbox}\par}%
+      \refstepcounter{figure}\label{#5}%
+      \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces #2}}%
+      \vspace{\abovecaptionskip}%
+      {\thesis@legendfont\noindent\textbf{\figurename~\thefigure: #3} #4\par}%
+    \endgroup
+    \bigskip
+  \fi}
+
+%% Figure queue (Chapters 1 and 2): \queuefigure{file}{short caption}{bold title}{legend}{label} adds a full-width
+%% figure to a queue; one queued figure is set at the top of each following page (image, then its legend, which may
+%% continue onto the next page), so text and figures interleave without gaps. The chapter scripts call it a fixed
+%% amount of text before the figure's first callout. \flushfigures sets any figures still queued.
+%% Figures are numbered in queue order.
+\newcommand{\thesis@inlinefigure}[5]{%
+  \par
+  {\centering\includegraphics[width=\textwidth,height=\dimexpr\textheight-3\baselineskip\relax,keepaspectratio]{#1}\par}%
+  \refstepcounter{figure}\label{#5}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}{\ignorespaces #2}}%
+  \vspace{\abovecaptionskip}%
+  {\thesis@legendfont\noindent\textbf{\figurename~\thefigure: #3} #4\par}%
+  \vspace{\baselineskip}}
+\ExplSyntaxOn
+\seq_new:N \g__thesis_figqueue_seq
+\bool_new:N \g__thesis_figarmed_bool
+\cs_new_protected:Npn \__thesis_emit_next:
+  {
+    \seq_gpop_left:NNTF \g__thesis_figqueue_seq \l_tmpa_tl
+      {
+        \tl_use:N \l_tmpa_tl
+        % the next figure goes at the top of the page after this figure's legend ends
+        \seq_if_empty:NTF \g__thesis_figqueue_seq
+          { \bool_gset_false:N \g__thesis_figarmed_bool }
+          { \afterpage { \__thesis_emit_next: } }
+      }
+      { \bool_gset_false:N \g__thesis_figarmed_bool }
+  }
+\NewDocumentCommand \queuefigure { m m m m m }
+  {
+    \seq_gput_right:Nn \g__thesis_figqueue_seq { \thesis@inlinefigure {#1} {#2} {#3} {#4} {#5} }
+    \bool_if:NF \g__thesis_figarmed_bool
+      {
+        \bool_gset_true:N \g__thesis_figarmed_bool
+        \afterpage { \__thesis_emit_next: }
+      }
+  }
+\NewDocumentCommand \flushfigures { }
+  {
+    \par
+    \bool_while_do:nn { ! \seq_if_empty_p:N \g__thesis_figqueue_seq }
+      {
+        \seq_gpop_left:NN \g__thesis_figqueue_seq \l_tmpa_tl
+        \tl_use:N \l_tmpa_tl
+      }
+    \bool_gset_false:N \g__thesis_figarmed_bool
+  }
+\ExplSyntaxOff
+
+% float pages start at the top of the page (default centers them vertically)
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{8pt plus 1fil}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\emergencystretch=2em                                % loosen lines rather than overflow the margin
+
+%%%%%%%%%  PDF metadata (the specs ask for embedded author, title, year, department, keywords)  %%%%
+\hypersetup{%
+	pdfsubject={PhD thesis in Computational and Systems Biology at the Massachusetts Institute of Technology (2027)},% no commas: the XMP writer splits dc:description at commas (veraPDF 6.7.3-4)
+	pdfkeywords={lineage tracing, single-cell, prime editing, mouse embryogenesis, scverse, \CopyrightAuthor},
+}
+
+\begin{document}
+
+%%%%%%%%%  Title page  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Must match what you enter at https://thesis-submit.mit.edu/
+
+\title{Recording Cellular Histories: Quantitative Analysis of Lineage Dynamics in Cancer and Development with PEtracer}
+
+% \Author{name}{department}[previous degree 1][previous degree 2]...
+\Author{William N. Colgan}{Computational and Systems Biology Program}[B.A. Computer Science and Biology, Swarthmore College, 2019]
+
+\Degree{Doctor of Philosophy}{Computational and Systems Biology Program}
+
+% Advisor name and title as they appear in the MIT catalog. Repeat \Supervisor for each co-supervisor.
+\Supervisor{Jonathan S. Weissman}{Professor of Biology}[Whitehead Institute, MIT]
+
+% Graduate officer who accepts theses for the program
+\Acceptor{Christopher Burge}{Professor of Biology}{Co-Director, Computational and Systems Biology Graduate Program}
+
+\DegreeDate{February}{2027}
+\ThesisDate{January 4, 2027}% date the thesis is submitted to the program
+
+% Thesis committee (optional): any \Reader generates a committee page automatically.
+\Reader{David Page}{Professor of Biology}{Whitehead Institute, MIT}
+\Reader{Sergey Ovchinnikov}{Professor of Biology}{MIT}
+\Reader{Zachary Smith}{Group Leader}{Max Planck Institute for Molecular Genetics}
+
+\CClicense{CC BY 4.0}{https://creativecommons.org/licenses/by/4.0/}
+
+% Number the title page (MIT counts it as page 1): the class sets \thispagestyle{empty} inside \maketitle,
+% so disable that command for the title page only (no group: \maketitle's \hypersetup must stay global)
+\let\OrigThisPageStyle\thispagestyle
+\renewcommand\thispagestyle[1]{}
+\maketitle
+\let\thispagestyle\OrigThisPageStyle
+
+%%%%%%%%%  Front matter  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+	\input{frontmatter/abstract}
+\end{abstract}
+
+\include{frontmatter/acknowledgments}
+% \include{frontmatter/biography}% optional
+
+\tableofcontents
+\listoffigures
+% \listoftables% required only if the thesis has tables
+
+%%%%%%%%%  Chapters  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{chapters/introduction}
+\include{chapters/petracer}
+\include{chapters/embryo}
+\include{chapters/pycea}
+\include{chapters/conclusions}
+\include{backmatter/declarations}% funding, competing interests, generative AI (all chapters)
+
+%%%%%%%%%  Appendices  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \appendix
+% \include{chapters/appendixa}
+
+%%%%%%%%%  References  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\bibname}
+\bibliographystyle{bib/vancouver}
+\bibliography{bib/petracer,bib/embryo,bib/pycea,bib/intro}
+
+\end{document}
